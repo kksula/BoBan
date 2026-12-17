@@ -1,0 +1,20 @@
+#include <windows.h>
+1 ICON "boban.ico"
+1 VERSIONINFO
+FILEVERSION 1,0,6,0
+PRODUCTVERSION 1,0,6,0
+BEGIN
+BLOCK "StringFileInfo"
+BEGIN
+BLOCK "040404b0"
+BEGIN
+VALUE "FileDescription", "BoBan Zhuyin IME"
+VALUE "ProductName", "BoBan"
+VALUE "FileVersion", "1.0.6"
+END
+END
+BLOCK "VarFileInfo"
+BEGIN
+VALUE "Translation", 0x0404, 0x04b0
+END
+END
