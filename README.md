@@ -24,15 +24,27 @@ Windows 用的傳統注音輸入法，手感比照以前的ㄅ半：打完注音
 |---|---|
 | 聲調（一聲按空白鍵） | 跳出候選字 |
 | 1～9 | 選字 |
-| 空白鍵、方向鍵、PgUp／PgDn | 候選字換頁 |
-| Enter | 選這一頁第一個字 |
+| ↓ ↑ | 下一個／上一個字（反白） |
+| Enter | 選反白的字，沒反白就選這一頁第一個 |
+| 空白鍵、PgDn／PgUp、→ ← | 換頁 |
 | Backspace | 回去改注音 |
 | Esc | 取消 |
-| Shift+1～9 | 選聯想字 |
 | Ctrl+空白鍵、單按 Shift | 切換中英 |
 | Shift+空白鍵 | 切換全形半形 |
 
 鍵盤排列是標準（大千）注音。
+
+## 聯想字和成語
+
+選完字會跳出聯想字，不理它繼續打字就會自動消失。
+
+| 按鍵 | 功能 |
+|---|---|
+| Shift+1～9 | 選聯想字 |
+| ↓ ↑ 再按 Enter | 移動反白並選字 |
+| PgDn／PgUp、滑鼠滾輪 | 換頁 |
+
+四字成語接在聯想字最後面。例如打「為」，翻到第 2 頁就有「所欲為」，一次接成「為所欲為」。
 
 ## 標點
 
@@ -59,11 +71,13 @@ Windows 用的傳統注音輸入法，手感比照以前的ㄅ半：打完注音
 
 開始功能表搜尋「ㄅ半 設定」，可以：
 
-- 開關聯想字
-- 開關「單按 Shift 切換中英」
-- 開關 Ctrl 標點（跟其他程式的快速鍵衝突時可以關掉）
-- 開關「Shift+空白鍵切換全形半形」
+- 開關聯想字、成語
+- 自己加詞，例如 `加詞 名偵探柯南`
 - 調整候選字和聯想字的順序
+- 開關「單按 Shift 切換中英」和「Shift+空白鍵切換全形半形」
+- 開關 Ctrl 標點（跟其他程式的快速鍵衝突時可以關掉）
+
+從舊版更新的話，設定檔裡不會自動出現新的項目，自己加一行就好，例如 `成語 = 關`。
 
 ## 已知限制
 
@@ -72,7 +86,7 @@ Windows 用的傳統注音輸入法，手感比照以前的ㄅ半：打完注音
 
 ## 隱私
 
-不連網，也不會記錄你打的字。原始碼在 zip 的 `source` 資料夾，可以自己檢查或編譯。
+不連網，也不會記錄你打的字。原始碼在 [`source`](source) 資料夾，可以自己檢查或編譯。
 
 ## 回報問題
 
@@ -86,4 +100,4 @@ Windows 用的傳統注音輸入法，手感比照以前的ㄅ半：打完注音
 
 點子、需求和實際試用是我，程式碼由 AI（Claude）撰寫。
 
-字表來自 [OpenVanilla](https://github.com/openvanilla/openvanilla) 和[小麥注音](https://github.com/openvanilla/McBopomofo)，授權聲明在 zip 的 `source/licenses`。
+字表來自 [OpenVanilla](https://github.com/openvanilla/openvanilla) 和[小麥注音](https://github.com/openvanilla/McBopomofo)，成語清單來自 [chinese-xinhua](https://github.com/pwxcoo/chinese-xinhua)，授權聲明在 [`licenses`](licenses) 資料夾。
