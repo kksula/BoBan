@@ -148,7 +148,7 @@ private:
     LONG r; ITfThreadMgr* tm; TfClientId cid;
     DWORD ckMgr, ckFocus, ckOpen, ckLayout; ITfContext* layoutCtx;
     ITfComposition* comp; ITfContext* compCtx; TfGuidAtom attr;
-    LangBtn* btn; CandWnd wnd; bool shiftAlone; DWORD shiftTick; bool inLayout; void* owner;   // owner：目前狀態屬於哪個輸入框，只比對位址
+    LangBtn* btn; CandWnd wnd; bool shiftAlone; DWORD shiftTick; bool inLayout; void* owner; bool userOpen;   // userOpen：使用者自己最後選的中英；owner：目前狀態屬於哪個輸入框，只比對位址
 
     class Session : public ITfEditSession {
         LONG r; Tip* t; ITfContext* c; std::wstring commit; bool write; ITfComposition* orphan;   // orphan：要收尾的舊組字，所有權在這裡
@@ -171,7 +171,7 @@ private:
 
 public:
     Tip() : r(1), tm(0), cid(TF_CLIENTID_NULL), ckMgr(TF_INVALID_COOKIE), ckFocus(TF_INVALID_COOKIE), ckOpen(TF_INVALID_COOKIE), ckLayout(TF_INVALID_COOKIE),
-            layoutCtx(0), comp(0), compCtx(0), attr(0), btn(0), shiftAlone(false), shiftTick(0), inLayout(false), owner(0) { wnd.tip = this; InterlockedIncrement(&g_refs); }
+            layoutCtx(0), comp(0), compCtx(0), attr(0), btn(0), shiftAlone(false), shiftTick(0), inLayout(false), owner(0), userOpen(true) { wnd.tip = this; InterlockedIncrement(&g_refs); }
     virtual ~Tip() { InterlockedDecrement(&g_refs); }
     STDMETHODIMP QueryInterface(REFIID i, void** p) {
         if (!p) return E_POINTER;
@@ -253,10 +253,11 @@ public:
         if (ITfCompartment* c = OpenComp()) { VARIANT x; VariantInit(&x); x.vt = VT_I4; x.lVal = v ? 1 : 0; c->SetValue(cid, &x); c->Release(); }
         SyncOpen(v);
     }
+    void SetUserOpen(bool v) { userOpen = v; SetOpen(v); }
     void ToggleFull() { Dismiss(); eng.full = !eng.full; if (btn) btn->Update(); }
     STDMETHODIMP OnChange(REFGUID g) {
         if (g != GUID_COMPARTMENT_KEYBOARD_OPENCLOSE) return S_OK;
-        if (ITfCompartment* c = OpenComp()) { VARIANT x; VariantInit(&x); if (c->GetValue(&x) == S_OK && x.vt == VT_I4) SyncOpen(x.lVal != 0); VariantClear(&x); c->Release(); }
+        if (ITfCompartment* c = OpenComp()) { VARIANT x; VariantInit(&x); if (c->GetValue(&x) == S_OK && x.vt == VT_I4) { bool v = x.lVal != 0; if (GetAsyncKeyState(VK_CONTROL) & 0x8000) userOpen = v; SyncOpen(v); } VariantClear(&x); c->Release(); }
         return S_OK;
     }
     static bool CtxFlag(ITfContext* c, REFGUID g) {
@@ -271,7 +272,8 @@ public:
     bool Disabled(ITfContext* c) { return !c || CtxFlag(c, GUID_COMPARTMENT_KEYBOARD_DISABLED) || CtxFlag(c, GUID_COMPARTMENT_EMPTYCONTEXT); }
 
     // --- 按鍵
-    static bool Dn(int vk) { return (GetKeyState(vk) & 0x8000) != 0; }
+    // 修飾鍵要「訊息狀態」和「實體按鍵」都說按著才算：切換視窗後 Windows 常以為 Shift/Ctrl 還沒放開，害字母被當成快速鍵交出去
+    static bool Dn(int vk) { return (GetKeyState(vk) & 0x8000) && (GetAsyncKeyState(vk) & 0x8000); }
     static Out Run(Engine& e, WPARAM w) { return e.Key((UINT)w, Dn(VK_SHIFT), Dn(VK_CONTROL), Dn(VK_MENU), Dn(VK_LWIN) || Dn(VK_RWIN), (GetKeyState(VK_CAPITAL) & 1) != 0); }
     void NoteShift(WPARAM w, LPARAM l) {
         if (w == VK_SHIFT || w == VK_LSHIFT || w == VK_RSHIFT) { if (!(l & (1 << 30))) { shiftAlone = !Dn(VK_CONTROL) && !Dn(VK_MENU); shiftTick = GetTickCount(); } }
@@ -305,7 +307,7 @@ public:
     void ShiftUp(WPARAM w) {
         if ((w == VK_SHIFT || w == VK_LSHIFT || w == VK_RSHIFT) && shiftAlone) {
             shiftAlone = false;
-            if (g_cfg.shiftToggle && GetTickCount() - shiftTick < 400) SetOpen(!eng.open);
+            if (g_cfg.shiftToggle && GetTickCount() - shiftTick < 400) { userOpen = !eng.open; SetOpen(userOpen); }
         }
     }
     STDMETHODIMP OnTestKeyUp(ITfContext* c, WPARAM w, LPARAM, BOOL* eat) { if (!eat) return E_INVALIDARG; *eat = FALSE; if (!Disabled(c)) ShiftUp(w); return S_OK; }
@@ -450,10 +452,10 @@ public:
     // --- 焦點
     STDMETHODIMP OnInitDocumentMgr(ITfDocumentMgr*) { return S_OK; }
     STDMETHODIMP OnUninitDocumentMgr(ITfDocumentMgr*) { return S_OK; }
-    STDMETHODIMP OnSetFocus(ITfDocumentMgr* d, ITfDocumentMgr*) { Dismiss(); shiftAlone = false; WatchLayout(d); MaybeReload(); return S_OK; }
+    STDMETHODIMP OnSetFocus(ITfDocumentMgr* d, ITfDocumentMgr*) { Dismiss(); if (d && eng.open != userOpen) SetOpen(userOpen); /* 程式自己關掉中文的不算，切過來一律回到使用者選的 */ shiftAlone = false; WatchLayout(d); MaybeReload(); return S_OK; }
     STDMETHODIMP OnPushContext(ITfContext*) { return S_OK; }
     STDMETHODIMP OnPopContext(ITfContext*) { return S_OK; }
-    STDMETHODIMP OnSetThreadFocus() { shiftAlone = false; if (btn) btn->Update(); return S_OK; }
+    STDMETHODIMP OnSetThreadFocus() { shiftAlone = false; if (eng.open != userOpen) SetOpen(userOpen); if (btn) btn->Update(); return S_OK; }
     STDMETHODIMP OnKillThreadFocus() { Dismiss(); return S_OK; }
 
     STDMETHODIMP EnumDisplayAttributeInfo(IEnumTfDisplayAttributeInfo** e) { if (!e) return E_INVALIDARG; *e = new AttrEnum; return S_OK; }
@@ -467,7 +469,7 @@ STDMETHODIMP LangBtn::GetText(BSTR* b) {
 }
 STDMETHODIMP LangBtn::OnClick(int click, POINT pt, const RECT*) {
     if (!tip) return S_OK;
-    if (click != 1) { tip->SetOpen(!tip->eng.open); return S_OK; }
+    if (click != 1) { tip->SetUserOpen(!tip->eng.open); return S_OK; }
     HMENU m = CreatePopupMenu();
     AppendMenuW(m, MF_STRING, 1, tip->eng.open ? L"切換到英文\tCtrl+Space" : L"切換到注音\tCtrl+Space");
     AppendMenuW(m, MF_STRING, 2, tip->eng.full ? L"切換到半形\tShift+Space" : L"切換到全形\tShift+Space");
@@ -476,7 +478,7 @@ STDMETHODIMP LangBtn::OnClick(int click, POINT pt, const RECT*) {
     SetForegroundWindow(o);
     AddRef(); UINT id = TrackPopupMenu(m, TPM_RETURNCMD | TPM_NONOTIFY | TPM_BOTTOMALIGN, pt.x, pt.y, 0, o, 0);
     DestroyMenu(m); DestroyWindow(o);
-    if (tip && id == 1) tip->SetOpen(!tip->eng.open);
+    if (tip && id == 1) tip->SetUserOpen(!tip->eng.open);
     if (tip && id == 2) tip->ToggleFull();
     if (id == 3) { wchar_t p[MAX_PATH]; ConfigPath(p); ShellExecuteW(0, L"open", L"notepad.exe", p, 0, SW_SHOWNORMAL); }
     Release(); return S_OK;

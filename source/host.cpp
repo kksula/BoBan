@@ -43,9 +43,10 @@ static Store*S1;
 static LRESULT CALLBACK WP(HWND h,UINT m,WPARAM w,LPARAM l){if(m==WM_PAINT){PAINTSTRUCT p;HDC d=BeginPaint(h,&p);HFONT f=CreateFontW(-24,0,0,0,400,0,0,0,DEFAULT_CHARSET,0,0,5,0,L"Noto Sans CJK TC");SelectObject(d,f);if(S1)TextOutW(d,20,16,S1->t.c_str(),S1->t.size());EndPaint(h,&p);DeleteObject(f);return 0;}return DefWindowProcW(h,m,w,l);}
 static void Pump(int ms){DWORD t=GetTickCount();do{MSG m;while(PeekMessageW(&m,0,0,0,1)){TranslateMessage(&m);DispatchMessageW(&m);}Sleep(5);}while(GetTickCount()-t<(DWORD)ms);}
 struct MCtx;extern void FlushM();static ITfKeystrokeMgr*K;static int eaten,passed;
-static void Press(UINT vk,bool sh=false,bool ct=false,bool al=false){BYTE s[256]={0};if(sh)s[VK_SHIFT]=s[VK_LSHIFT]=0x80;if(ct)s[VK_CONTROL]=0x80;if(al)s[VK_MENU]=0x80;SetKeyboardState(s);BOOL e=0,f=0;
+static void Mod(UINT k,bool d){keybd_event((BYTE)k,0,d?0:KEYEVENTF_KEYUP,0);}
+static void Press(UINT vk,bool sh=false,bool ct=false,bool al=false){BYTE s[256]={0};if(sh)Mod(VK_SHIFT,1);if(ct)Mod(VK_CONTROL,1);if(al)Mod(VK_MENU,1);if(sh)s[VK_SHIFT]=s[VK_LSHIFT]=0x80;if(ct)s[VK_CONTROL]=0x80;if(al)s[VK_MENU]=0x80;SetKeyboardState(s);BOOL e=0,f=0;
  K->TestKeyDown(vk,1,&e);if(e){K->KeyDown(vk,1,&f);eaten++;if(!f)puts("!! Test/KeyDown mismatch");}else{passed++;FlushM();if(vk==VK_BACK&&S1->a){TS_TEXTCHANGE c;S1->SetText(0,S1->a-1,S1->a,L"",0,&c);if(S1->sink)S1->sink->OnTextChange(0,&c);}}
- K->TestKeyUp(vk,0,&e);if(e)K->KeyUp(vk,0,&f);FlushM();ZeroMemory(s,256);SetKeyboardState(s);}
+ K->TestKeyUp(vk,0,&e);if(e)K->KeyUp(vk,0,&f);FlushM();ZeroMemory(s,256);SetKeyboardState(s);if(sh)Mod(VK_SHIFT,0);if(ct)Mod(VK_CONTROL,0);if(al)Mod(VK_MENU,0);}
 static void Type(const char*k){for(;*k;k++){bool sh=false;if(*k=='^'){sh=true;k++;}UINT v=*k;switch(*k){case',':v=VK_OEM_COMMA;break;case'.':v=VK_OEM_PERIOD;break;case';':v=VK_OEM_1;break;case'/':v=VK_OEM_2;break;case'-':v=VK_OEM_MINUS;break;case'<':v=VK_BACK;break;case'!':v=VK_ESCAPE;break;default:if(*k>='a'&&*k<='z')v=*k-32;}Press(v,sh);}}
 static int bad;static void Is(const char*n,const wchar_t*w){Pump(20);bool ok=S1->t==w;if(!ok)bad++;printf("%s %s: [%s]%s\n",ok?"ok  ":"FAIL",n,U(S1->t).c_str(),ok?"":(" want ["+U(w)+"]").c_str());fflush(stdout);}
 static bool CandVisible(){struct X{static BOOL CALLBACK F(HWND h,LPARAM l){wchar_t c[64];GetClassNameW(h,c,64);if(!lstrcmpW(c,L"BoBanCandidate")&&IsWindowVisible(h))*(bool*)l=true;return TRUE;}};bool v=false;EnumThreadWindows(GetCurrentThreadId(),X::F,(LPARAM)&v);return v;}
@@ -154,6 +155,9 @@ int wmain(int argc,wchar_t**argv){SetConsoleOutputCP(65001);CoInitialize(0);
   for(int i=0;i<6;i++)printf("   %s：%d 次，問題 %d\n",wn[i],cnt[i],err[i]);
   for(int i=0;i<5;i++)printf("   [切走時] %s：%d 次\n",sn[i],stc[i]);
   if(dead+left+wrong+ghost)bad++;M=pg[0];g_cx=M;Use(M);S1->t=L"";S1->a=S1->b=0;}
+ {BYTE s[256]={0};s[VK_CONTROL]=s[VK_LCONTROL]=0x80;s[VK_SHIFT]=s[VK_LSHIFT]=0x80;const char*k="su31";S1->t=L"";S1->a=S1->b=0;
+  for(const char*p=k;*p;p++){UINT v=*p>='a'?*p-32:*p;SetKeyboardState(s);BOOL e=0,f=0;K->TestKeyDown(v,1,&e);if(e)K->KeyDown(v,1,&f);FlushM();}
+  ZeroMemory(s,256);SetKeyboardState(s);Is("切視窗後 Windows 誤以為 Ctrl/Shift 按著",L"你");Type("!");S1->t=L"";S1->a=S1->b=0;}
  S1->refuse=true;Type("su3");printf("拒絕編輯時 visible=%d\n",CandVisible());Type("!");S1->refuse=false;Type("su31");Is("程式拒絕過後能恢復",L"你");Type("!<");
  unsigned r=7;for(int i=0;i<20000;i++){r=r*1103515245+12345;UINT v=8+((r>>16)%220);if(v==VK_SHIFT||v==VK_LSHIFT||v==VK_RSHIFT||v==VK_CAPITAL||v==VK_NUMLOCK||v==VK_SCROLL||v==VK_SNAPSHOT)continue;Press(v,((r>>25)&7)==0,((r>>28)&15)==0);if(i%500==0){tm->SetFocus(dm2);tm->SetFocus(dm);FlushM();Pump(1);}}
  Press(VK_ESCAPE);{TS_TEXTCHANGE ch;LONG n=S1->t.size();S1->SetText(0,0,n,L"",0,&ch);S1->sink->OnTextChange(0,&ch);}
