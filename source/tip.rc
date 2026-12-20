@@ -1,8 +1,8 @@
 #include <windows.h>
 1 ICON "boban.ico"
 1 VERSIONINFO
-FILEVERSION 1,0,7,0
-PRODUCTVERSION 1,0,7,0
+FILEVERSION 1,0,8,0
+PRODUCTVERSION 1,0,8,0
 BEGIN
 BLOCK "StringFileInfo"
 BEGIN
@@ -10,7 +10,7 @@ BLOCK "040404b0"
 BEGIN
 VALUE "FileDescription", "BoBan Zhuyin IME"
 VALUE "ProductName", "BoBan"
-VALUE "FileVersion", "1.0.7"
+VALUE "FileVersion", "1.0.8"
 END
 END
 BLOCK "VarFileInfo"

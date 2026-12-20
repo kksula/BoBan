@@ -54,6 +54,8 @@ int main(){SetConsoleOutputCP(65001);
  {Engine e;T(e,"u31");e.Key(VK_NEXT,0,0,0,0,0);C("翻頁後 Shift+7",T(e,"^7"),L"身作則");}
  {Engine e;T(e,"u31");C("左右鍵照常移動游標",T(e,">"),L"<27>");}
  {Config c;c.idiom=false;const Config*o=g_cfgp;g_cfgp=&c;c.assoc=false;Engine e;T(e,"u31");Out r=e.Key(VK_DOWN,0,0,0,0,0);C("沒有聯想字時上下鍵放行",r.eat?L"吃":L"放",L"放");g_cfgp=o;}
+ {Engine e;std::wstring r;const char*k="SU31";for(const char*p=k;*p;p++)r+=e.Key((UINT)*p,0,0,0,0,1).commit;C("Caps Lock 開著照樣打注音",r,L"你");}
+ {Config c;c.capsEnglish=true;const Config*o=g_cfgp;g_cfgp=&c;Engine e;Out r=e.Key('S',0,0,0,0,1);C("設定 Caps Lock打英文 = 開",r.eat?L"吃":L"放",L"放");g_cfgp=o;}
  // 亂按測試：任何狀態下都能回到可打字；沒有鍵連續失效
  {Engine e;unsigned r=1;int dead=0,maxdead=0;for(int i=0;i<3000000;i++){r=r*1103515245+12345;UINT v=(r>>16)&0xff;bool sh=((r>>25)&7)==0;Engine b=e;Out o=e.Key(v,sh,((r>>28)&15)==0,0,0,0);
   if(e.mode==Engine::CAND&&e.Count()<1){puts("FAIL empty cand");fails++;break;}

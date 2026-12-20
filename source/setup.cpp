@@ -71,7 +71,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR cl, int) {
     wchar_t me[MAX_PATH]; GetModuleFileNameW(0, me, MAX_PATH); if (lstrcmpiW(me, self.c_str())) CopyFileW(me, self.c_str(), FALSE);
     CreateDirectoryW(menu.c_str(), 0); Link(menu + L"\\ㄅ半 設定.lnk", Env(L"%windir%\\System32\\notepad.exe"), L"\"" + cfg + L"\"", self); Link(menu + L"\\移除 ㄅ半.lnk", self, L"/u", self);
     HKEY k; if (!RegCreateKeyExW(HKEY_LOCAL_MACHINE, UN, 0, 0, 0, KEY_WRITE | KEY_WOW64_64KEY, 0, &k, 0)) {
-        SetStr(k, L"DisplayName", L"ㄅ半注音輸入法"); SetStr(k, L"DisplayVersion", L"1.0.7"); SetStr(k, L"DisplayIcon", self); SetStr(k, L"UninstallString", L"\"" + self + L"\" /u"); SetStr(k, L"QuietUninstallString", L"\"" + self + L"\" /u /q");
+        SetStr(k, L"DisplayName", L"ㄅ半注音輸入法"); SetStr(k, L"DisplayVersion", L"1.0.8"); SetStr(k, L"DisplayIcon", self); SetStr(k, L"UninstallString", L"\"" + self + L"\" /u"); SetStr(k, L"QuietUninstallString", L"\"" + self + L"\" /u /q");
         DWORD one = 1; RegSetValueExW(k, L"NoModify", 0, REG_DWORD, (BYTE*)&one, 4); RegSetValueExW(k, L"NoRepair", 0, REG_DWORD, (BYTE*)&one, 4); RegCloseKey(k);
     }
 S how = L"設定 > 時間與語言 > 語言與地區 > 中文（繁體，台灣）右邊的「…」 > 語言選項 > 新增鍵盤 > ㄅ半注音";

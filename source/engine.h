@@ -8,7 +8,8 @@
 const wchar_t* SylChars(unsigned key);      // 音節 -> 候選字
 const wchar_t* AssocChars(unsigned cp);     // 字 -> 聯想字
 void LoadConfig(const wchar_t* path);
-struct Config { bool assoc = true; bool shiftToggle = true; bool ctrlPunct = true; bool spaceToggle = true; bool idiom = true; std::vector<std::wstring> words; std::map<unsigned, std::wstring> order, assocOrder; };
+struct Config { bool assoc = true; bool shiftToggle = true; bool ctrlPunct = true; bool spaceToggle = true; bool idiom = true; bool capsEnglish = false;   // capsEnglish：Caps Lock 開著時打英文（舊ㄅ半的行為），預設關
+    std::vector<std::wstring> words; std::map<unsigned, std::wstring> order, assocOrder; };
 extern const Config* volatile g_cfgp;   // 唯讀快照，重新載入時整份換掉
 #define g_cfg (*g_cfgp)
 

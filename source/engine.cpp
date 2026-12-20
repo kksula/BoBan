@@ -158,6 +158,7 @@ Out Engine::KeyImpl(UINT vk, bool shift, bool ctrl, bool alt, bool win, bool cap
     if (vk == VK_SPACE && shift && g_cfg.spaceToggle) { Reset(); full = !full; o.eat = o.changed = true; return o; }
 
     wchar_t a = Ascii(vk, shift, caps);
+    if (caps && !g_cfg.capsEnglish) caps = false;   // Caps Lock 不影響注音
     if (!open || caps) {
         if (mode != IDLE) { Reset(); o.changed = true; }
         if (full && a) { o.eat = o.changed = true; o.commit = std::wstring(1, a == L' ' ? (wchar_t)0x3000 : (wchar_t)(a + 0xfee0)); }
@@ -254,6 +255,7 @@ void LoadConfig(const wchar_t* path) {
             if (!l.compare(0, 2, L"成語")) c.idiom = on;
             else if (!l.compare(0, 2, L"\x806f\x60f3")) c.assoc = on;       // 聯想
             else if (!l.compare(0, 6, L"Ctrl標點")) c.ctrlPunct = on;
+            else if (!l.compare(0, 4, L"Caps")) c.capsEnglish = on;
             else if (!l.compare(0, 7, L"Shift空白")) c.spaceToggle = on;
             else if (!l.compare(0, 5, L"Shift")) c.shiftToggle = on;
             continue;
