@@ -169,6 +169,7 @@ Out Engine::KeyImpl(UINT vk, bool shift, bool ctrl, bool alt, bool win, bool cap
         if (shift && vk >= '1' && vk <= '9' && page * 9 + int(vk - '1') < Count()) return Pick(vk - '1');
         if (sel >= 0 && vk == VK_RETURN) return Pick(sel);        // 用上下鍵選過才攔 Enter
         if (vk == VK_DOWN || vk == VK_UP) { Move(vk == VK_DOWN ? 1 : -1); o.eat = o.changed = true; return o; }
+        if (Pages() > 1 && !shift && vk == VK_SPACE) { Page(1); o.eat = o.changed = true; return o; }   // 跟舊ㄅ半一樣：空白鍵翻下一頁（只有一頁就照常打空格）
         if (Pages() > 1 && (vk == VK_NEXT || vk == VK_PRIOR)) {   // 有按沒按 Shift 都能翻頁；左右鍵留給游標
             Page(vk == VK_NEXT ? 1 : -1); o.eat = o.changed = true; return o; }
         Reset(); o.changed = true;

@@ -56,6 +56,9 @@ int main(){SetConsoleOutputCP(65001);
  {Config c;c.idiom=false;const Config*o=g_cfgp;g_cfgp=&c;c.assoc=false;Engine e;T(e,"u31");Out r=e.Key(VK_DOWN,0,0,0,0,0);C("沒有聯想字時上下鍵放行",r.eat?L"吃":L"放",L"放");g_cfgp=o;}
  {Engine e;std::wstring r;const char*k="SU31";for(const char*p=k;*p;p++)r+=e.Key((UINT)*p,0,0,0,0,1).commit;C("Caps Lock 開著照樣打注音",r,L"你");}
  {Config c;c.capsEnglish=true;const Config*o=g_cfgp;g_cfgp=&c;Engine e;Out r=e.Key('S',0,0,0,0,1);C("設定 Caps Lock打英文 = 開",r.eat?L"吃":L"放",L"放");g_cfgp=o;}
+ {Engine e;T(e,"u31");int n=e.Pages();Out o=e.Key(VK_SPACE,0,0,0,0,0);C("聯想字空白鍵翻頁",o.eat&&e.page==1&&e.mode==Engine::ASSOC?L"ok":L"no",L"ok");for(int i=1;i<n;i++)e.Key(VK_SPACE,0,0,0,0,0);C("翻到底再按回第一頁",e.page==0?L"ok":L"no",L"ok");}
+ {Engine e;T(e,"u31");e.Key(VK_SPACE,0,0,0,0,0);C("空白翻頁後 Shift+7",T(e,"^7"),L"身作則");}
+ {Config c;c.idiom=false;const Config*o=g_cfgp;g_cfgp=&c;Engine e;T(e,"ji31");int p=e.Pages();Out r=e.Key(VK_SPACE,0,0,0,0,0);C("聯想字只有一頁時空白鍵照常打空格",p<=1?(r.eat?L"吃":L"放"):L"放",L"放");g_cfgp=o;}
  // 亂按測試：任何狀態下都能回到可打字；沒有鍵連續失效
  {Engine e;unsigned r=1;int dead=0,maxdead=0;for(int i=0;i<3000000;i++){r=r*1103515245+12345;UINT v=(r>>16)&0xff;bool sh=((r>>25)&7)==0;Engine b=e;Out o=e.Key(v,sh,((r>>28)&15)==0,0,0,0);
   if(e.mode==Engine::CAND&&e.Count()<1){puts("FAIL empty cand");fails++;break;}
